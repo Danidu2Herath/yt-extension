@@ -8,6 +8,12 @@ function addSpeedControllerUI() {
   const container = document.querySelector(containerSelector);
   if (!container) return;
 
+  // Load saved base speed
+  const savedBase = localStorage.getItem("yt-speed-base");
+  if (savedBase) {
+    currentBase = parseFloat(savedBase);
+  }
+
   // Wrapper for dropdown + buttons
   const wrapper = document.createElement("div");
   wrapper.id = "yt-speed-extension";
@@ -24,6 +30,8 @@ function addSpeedControllerUI() {
     opt.textContent = `Base: ${val}`;
     dropdown.appendChild(opt);
   });
+  dropdown.value = currentBase;
+
   dropdown.style.padding = "6px";
   dropdown.style.fontSize = "12px";
   dropdown.style.borderRadius = "6px";
@@ -36,6 +44,7 @@ function addSpeedControllerUI() {
 
   dropdown.onchange = () => {
     currentBase = parseFloat(dropdown.value);
+    localStorage.setItem("yt-speed-base", currentBase);
     updateButtons(buttonsContainer, currentBase);
   };
 
@@ -51,6 +60,12 @@ function addSpeedControllerUI() {
   updateButtons(buttonsContainer, currentBase);
 
   container.appendChild(wrapper);
+
+  // Apply saved playback speed if available
+  const savedRate = localStorage.getItem("yt-speed-rate");
+  if (savedRate && document.querySelector("video")) {
+    document.querySelector("video").playbackRate = parseFloat(savedRate);
+  }
 }
 
 function updateButtons(container, base) {
@@ -62,33 +77,37 @@ function updateButtons(container, base) {
 
   speeds.forEach((speed) => {
     const btn = document.createElement("button");
-    btn.textContent = `${speed}x`;
+    btn.innerHTML = `${speed}x`;
 
-    // Styling that adapts well to YouTube's dark/light UI
     btn.style.padding = "6px 10px";
     btn.style.fontSize = "12px";
     btn.style.color = "#fff";
-    btn.style.background = "#282828";
-    btn.style.border = "1px solid #555";
-    btn.style.borderRadius = "6px";
+    btn.style.background = "rgba(255, 255, 255, 0.08)";
+    btn.style.border = "1px solid rgba(255, 255, 255, 0.15)";
+    btn.style.borderRadius = "20px";
     btn.style.cursor = "pointer";
-    btn.style.transition = "background 0.3s, transform 0.2s";
-    btn.style.boxShadow = "0 1px 4px rgba(0,0,0,0.5)";
-    btn.style.fontWeight = "bold";
+    btn.style.transition = "background 0.2s ease, transform 0.2s ease";
+    btn.style.fontWeight = "500";
+    btn.style.display = "flex";
+    btn.style.alignItems = "center";
+    btn.style.gap = "4px";
 
-    // Hover effect
     btn.onmouseenter = () => {
-      btn.style.background = "#444";
+      btn.style.background = "rgba(255, 255, 255, 0.2)";
       btn.style.transform = "scale(1.05)";
     };
     btn.onmouseleave = () => {
-      btn.style.background = "#282828";
+      btn.style.background = "rgba(255, 255, 255, 0.08)";
       btn.style.transform = "scale(1)";
     };
 
     btn.onclick = () => {
       const video = document.querySelector("video");
-      if (video) video.playbackRate = parseFloat(speed);
+      const rate = parseFloat(speed);
+      if (video) {
+        video.playbackRate = rate;
+        localStorage.setItem("yt-speed-rate", rate);
+      }
     };
 
     container.appendChild(btn);
