@@ -2,13 +2,18 @@
   "manifest_version": 3,
   "name": "YouTube Inline Speed Controller",
   "version": "1.0",
-  "description": "Add inline speed buttons under YouTube videos",
-  "permissions": ["scripting"],
+  "description": "Add inline speed buttons under YouTube videos with persistent settings.",
+  "permissions": ["storage"],
   "content_scripts": [
     {
       "matches": ["*://www.youtube.com/*"],
       "js": ["inject.js"],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "action": {
+    "default_popup": "options.html",
+    "default_title": "Speed Settings"
+  },
+  "options_page": "options.html"
 }

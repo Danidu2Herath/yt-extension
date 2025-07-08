@@ -62,8 +62,9 @@ function addSpeedControllerUI() {
   container.appendChild(wrapper);
 
   // Apply saved playback speed if available
+  const autoApply = localStorage.getItem("yt-speed-auto") === "true";
   const savedRate = localStorage.getItem("yt-speed-rate");
-  if (savedRate && document.querySelector("video")) {
+  if (autoApply && savedRate && document.querySelector("video")) {
     document.querySelector("video").playbackRate = parseFloat(savedRate);
   }
 }
